@@ -23,15 +23,58 @@ public class deplacementJoueur : MonoBehaviour
     Vector3 vitesseDeplacementVertical;
 
     Vector3 vitesseDeplacementSpecial;
+ [SerializeField] Vector3 positionPerso;
+  [SerializeField] GameObject main;
+  [SerializeField] GameObject porteFin;
 
     CharacterController characterController;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         characterController = GetComponent<CharacterController>();
+       EnregistrerCheckPoint();
 
     }
 
+     
+void EnregistrerCheckPoint()
+    {
+         positionPerso = transform.position;
+    }
+    void ReplacerJoueur()
+    {
+        Debug.Log("ici");
+        characterController.enabled = false;
+        transform.position = positionPerso;
+        characterController.enabled = true;
+    }
+    void OnTriggerEnter(Collider collision)
+    {
+        if (collision.tag == "checkpoint")
+        {
+             EnregistrerCheckPoint();
+             collision.gameObject.SetActive(false);
+        }
+
+        if (collision.tag == "derniercheckpoint")
+        {
+             EnregistrerCheckPoint();
+             collision.gameObject.SetActive(false);
+             //logique pour la fin
+             porteFin.SetActive(false);
+        }
+
+        if (collision.tag == "zoneMort")
+        {
+            Debug.Log("ici");
+            ReplacerJoueur();
+        }
+        if (collision.tag=="carte")
+        {
+            collision.transform.parent = main.transform;
+            collision.transform.localPosition = Vector3.zero;
+        }
+    }
     public Vector3 CalculerDeplacementGeneral(Vector2 joueurInput)
     {
         vitesseDeplacementGeneral = transform.forward * joueurInput.y * vitesseDeplacement;
