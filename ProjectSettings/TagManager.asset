@@ -8,6 +8,7 @@ TagManager:
   - checkpoint
   - carte
   - derniercheckpoint
+  - finJeu
   layers:
   - Default
   - TransparentFX

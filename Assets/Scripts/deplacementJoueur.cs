@@ -1,46 +1,61 @@
 using UnityEngine;
-
+using UnityEngine.SceneManagement;
 
 public class deplacementJoueur : MonoBehaviour
 {
-    [SerializeField] float vitesseDeplacement;
+    [SerializeField]
+    float vitesseDeplacement;
 
-     [SerializeField] float vitesseRotation = 100f;
+    [SerializeField]
+    float vitesseRotation = 100f;
 
-    [SerializeField] float gravite;
+    [SerializeField]
+    float gravite;
 
-  
+    [SerializeField]
+    float decelerationSpeciale;
 
-    [SerializeField] float decelerationSpeciale;
+    [SerializeField]
+    float hauteurSaut;
 
-    [SerializeField] float hauteurSaut;
+    [SerializeField]
+    float minuterieCoyote = 1f;
 
-    [SerializeField] float minuterieCoyote=1f;
-    [SerializeField] float dureeMaxSautCoyote=1f;
+    [SerializeField]
+    float dureeMaxSautCoyote = 1f;
 
-    Vector3 vitesseDeplacementGeneral;  
+    Vector3 vitesseDeplacementGeneral;
 
     Vector3 vitesseDeplacementVertical;
 
     Vector3 vitesseDeplacementSpecial;
- [SerializeField] Vector3 positionPerso;
-  [SerializeField] GameObject main;
-  [SerializeField] GameObject porteFin;
+
+    [SerializeField]
+    Vector3 positionPerso;
+
+    [SerializeField]
+    GameObject main;
+
+    [SerializeField]
+    GameObject porteFin;
+
+    [SerializeField]
+    GameObject porteCarte;
 
     CharacterController characterController;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         characterController = GetComponent<CharacterController>();
-       EnregistrerCheckPoint();
-
+        EnregistrerCheckPoint();
     }
 
-     
-void EnregistrerCheckPoint()
+    void EnregistrerCheckPoint()
     {
-         positionPerso = transform.position;
+        positionPerso = transform.position;
     }
+
     void ReplacerJoueur()
     {
         Debug.Log("ici");
@@ -48,20 +63,25 @@ void EnregistrerCheckPoint()
         transform.position = positionPerso;
         characterController.enabled = true;
     }
+
     void OnTriggerEnter(Collider collision)
     {
         if (collision.tag == "checkpoint")
         {
-             EnregistrerCheckPoint();
-             collision.gameObject.SetActive(false);
+            EnregistrerCheckPoint();
+            collision.gameObject.SetActive(false);
         }
 
         if (collision.tag == "derniercheckpoint")
         {
-             EnregistrerCheckPoint();
-             collision.gameObject.SetActive(false);
-             //logique pour la fin
-             porteFin.SetActive(false);
+            EnregistrerCheckPoint();
+            collision.gameObject.SetActive(false);
+            //logique pour la fin
+            //porteFin.SetActive(false);
+        }
+        if (collision.tag == "finJeu")
+        {
+            SceneManager.LoadScene("FinJeu");
         }
 
         if (collision.tag == "zoneMort")
@@ -69,12 +89,14 @@ void EnregistrerCheckPoint()
             Debug.Log("ici");
             ReplacerJoueur();
         }
-        if (collision.tag=="carte")
+        if (collision.tag == "carte")
         {
             collision.transform.parent = main.transform;
             collision.transform.localPosition = Vector3.zero;
+            Destroy(porteCarte);
         }
     }
+
     public Vector3 CalculerDeplacementGeneral(Vector2 joueurInput)
     {
         vitesseDeplacementGeneral = transform.forward * joueurInput.y * vitesseDeplacement;
@@ -85,7 +107,7 @@ void EnregistrerCheckPoint()
     {
         if (characterController.isGrounded && vitesseDeplacementVertical.y < 0)
         {
-           vitesseDeplacementVertical.y = -2f;
+            vitesseDeplacementVertical.y = -2f;
         }
         else
         {
@@ -97,13 +119,17 @@ void EnregistrerCheckPoint()
 
     public Vector3 CalculerDeplacementSpecial()
     {
-        vitesseDeplacementSpecial = Vector3.MoveTowards(vitesseDeplacementSpecial, Vector3.zero, decelerationSpeciale *Time.deltaTime);
+        vitesseDeplacementSpecial = Vector3.MoveTowards(
+            vitesseDeplacementSpecial,
+            Vector3.zero,
+            decelerationSpeciale * Time.deltaTime
+        );
         return vitesseDeplacementSpecial;
     }
 
     public void Sauter()
     {
-        if (characterController.isGrounded || minuterieCoyote>0)
+        if (characterController.isGrounded || minuterieCoyote > 0)
         {
             vitesseDeplacementVertical.y = Mathf.Sqrt(hauteurSaut * -2f * gravite);
             minuterieCoyote = 0;
@@ -125,23 +151,23 @@ void EnregistrerCheckPoint()
         characterController.Move(direction * Time.deltaTime);
     }
 
-     public void MettreAJourRotation(float directionLaterale)
+    public void MettreAJourRotation(float directionLaterale)
     {
         transform.Rotate(Vector3.up * directionLaterale * vitesseRotation * Time.deltaTime);
     }
 
-
-
     // Update is called once per frame
     void Update()
     {
-        if(characterController.isGrounded){
+        if (characterController.isGrounded)
+        {
             minuterieCoyote = dureeMaxSautCoyote;
-        }  else{
+        }
+        else
+        {
             minuterieCoyote -= Time.deltaTime;
-        }  
+        }
 
-        minuterieCoyote = Mathf.Clamp(minuterieCoyote,0,dureeMaxSautCoyote);
-
+        minuterieCoyote = Mathf.Clamp(minuterieCoyote, 0, dureeMaxSautCoyote);
     }
 }
