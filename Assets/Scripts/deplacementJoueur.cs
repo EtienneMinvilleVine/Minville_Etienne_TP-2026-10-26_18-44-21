@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Animations;
 using UnityEngine.SceneManagement;
 
 public class deplacementJoueur : MonoBehaviour
@@ -43,11 +44,12 @@ public class deplacementJoueur : MonoBehaviour
     GameObject porteCarte;
 
     CharacterController characterController;
-
+    Animator animator;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         characterController = GetComponent<CharacterController>();
+        animator = GetComponent<Animator>();
         EnregistrerCheckPoint();
     }
 
@@ -133,6 +135,7 @@ public class deplacementJoueur : MonoBehaviour
         {
             vitesseDeplacementVertical.y = Mathf.Sqrt(hauteurSaut * -2f * gravite);
             minuterieCoyote = 0;
+            transform.SetParent(null);
         }
     }
 
@@ -149,6 +152,7 @@ public class deplacementJoueur : MonoBehaviour
     public void MettreAJourDeplacement(Vector3 direction)
     {
         characterController.Move(direction * Time.deltaTime);
+        animator.SetFloat("vitesse", characterController.velocity.magnitude);
     }
 
     public void MettreAJourRotation(float directionLaterale)
@@ -162,6 +166,16 @@ public class deplacementJoueur : MonoBehaviour
         if (characterController.isGrounded)
         {
             minuterieCoyote = dureeMaxSautCoyote;
+            // if (Physics.Raycast(transform.position, Vector3.down, out RaycastHit hit, 0.1f))
+            // {
+            //     if (hit.collider.gameObject.tag == "plateforme")
+            //     {
+            //         transform.SetParent(hit.collider.transform);
+                    
+
+                  
+            //     }   
+            // }
         }
         else
         {
